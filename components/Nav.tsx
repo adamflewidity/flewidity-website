@@ -2,12 +2,13 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 const links = [
-  { label: "What We Do", href: "#what-we-do" },
-  { label: "What We've Built", href: "#what-weve-built" },
-  { label: "About", href: "#about" },
-  { label: "Contact", href: "#contact" },
+  { label: "What We Do", href: "/#what-we-do" },
+  { label: "What We've Built", href: "/#what-weve-built" },
+  { label: "About", href: "/#about" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 export default function Nav() {
@@ -37,7 +38,7 @@ export default function Nav() {
     >
       <nav className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
         {/* Logo */}
-        <a href="#" aria-label="Flewidity — home">
+        <Link href="/" aria-label="Flewidity — home">
           <Image
             src="/flewidity-logo.svg"
             alt="Flewidity"
@@ -46,7 +47,7 @@ export default function Nav() {
             priority
             className="rounded-md"
           />
-        </a>
+        </Link>
 
         {/* Desktop nav links */}
         <ul className="hidden md:flex items-center gap-8" role="list">

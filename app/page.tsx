@@ -1,4 +1,5 @@
 import Nav from "@/components/Nav";
+import Footer from "@/components/Footer";
 
 export default function Home() {
   return (
@@ -233,20 +234,7 @@ export default function Home() {
         </section>
       </main>
 
-      {/* ── Footer ───────────────────────────────────────────────────── */}
-      <footer className="border-t border-border">
-        <div className="max-w-5xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <p className="text-[13px] text-muted-light">
-            © Flewidity Ltd. All rights reserved.
-          </p>
-          <a
-            href="mailto:hello@flewidity.com"
-            className="text-[13px] text-muted-light hover:text-accent transition-colors duration-150"
-          >
-            hello@flewidity.com
-          </a>
-        </div>
-      </footer>
+      <Footer />
     </>
   );
 }
