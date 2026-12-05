@@ -25,6 +25,11 @@ const title = "Flewidity · Adam and Caroline";
 const description =
   "Flewidity is Adam and Caroline. We sort out how businesses run and sell, build software when the right tool doesn't exist, and supply specialist technology to UK organisations.";
 
+/* True only on a production build whose project serves flewidity.com. */
+const isLiveSite =
+  process.env.VERCEL_ENV === "production" &&
+  /^(www\.)?flewidity\.com$/.test(process.env.VERCEL_PROJECT_PRODUCTION_URL ?? "");
+
 export const metadata: Metadata = {
   title,
   description,
@@ -42,11 +47,13 @@ export const metadata: Metadata = {
     title,
     description,
   },
-  // Only the live site is indexed. Preview builds (new.flewidity.com, while
-  // this design is being reviewed) ask search engines to stay away.
+  // Search engines may index this only once it is the live flewidity.com.
+  // While it is on new.flewidity.com for review, they are asked to stay away.
+  // Vercel sets the production domain at build time, so redeploy after
+  // moving flewidity.com onto this project.
   robots: {
-    index: process.env.VERCEL_ENV === "production",
-    follow: process.env.VERCEL_ENV === "production",
+    index: isLiveSite,
+    follow: isLiveSite,
   },
 };
 
