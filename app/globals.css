@@ -1,26 +1,916 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+/* ================================================================== */
+/*  Tokens                                                             */
+/*  Three colours, each sampled from the desk photo                    */
+/*  (public/desk/desk.jpg, 1672 × 941):                                */
+/*    deep    the screen glass, centre of the monitor   #091a2c        */
+/*    light   the beige case and keycaps, lifted for text              */
+/*    accent  the power light on the base unit          #f86118        */
+/*  The accent is for the primary button and the crew break in the     */
+/*  Flewid Fleet timeline. Nothing else.                               */
+/* ================================================================== */
+:root {
+  --deep: #0a1a2c;
+  --light: #f0e9e2;
+  --accent: #f86118;
 
-  --color-background: #ffffff;
-  --color-subtle: #f9fafb;
-  --color-foreground: #111827;
-  --color-muted: #6b7280;
-  --color-muted-light: #9ca3af;
-  --color-border: #e5e7eb;
-  --color-border-strong: #d1d5db;
-  --color-accent: #EA580C;
+  /* The same two colours at lower strength. Not new colours. */
+  --light-2: rgb(240 233 226 / 0.74);
+  --line: rgb(240 233 226 / 0.16);
+  --deep-2: rgb(10 26 44 / 0.72);
+
+  /* One easing for everything. */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fast: 160ms;
+
+  /* Spacing on a 4pt grid: 4 8 12 16 24 32 48 64 96 128. */
+  --gutter: clamp(20px, 5vw, 64px);
+  --max: 1280px;
+  --header-h: 64px;
+  --section: clamp(80px, 11vw, 128px);
+
+  /* Type: IBM Plex Sans, 400 and 500. */
+  --sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --mono: var(--font-plex-mono), ui-monospace, monospace;
+  --display: clamp(44px, 8vw, 110px);
+  --h2: clamp(32px, 4.6vw, 56px);
+  --h3: clamp(24px, 2.4vw, 32px);
+  --lede: clamp(20px, 1.8vw, 24px);
+  --cut-bottom: clamp(48px, 9svh, 96px);
 }
 
 html {
+  background: var(--deep);
   scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
-  background-color: var(--color-background);
-  color: var(--color-foreground);
-  font-family: var(--font-sans);
+  margin: 0;
+  background: var(--deep);
+  color: var(--light);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+::selection {
+  background: var(--light);
+  color: var(--deep);
+}
+
+:focus-visible {
+  outline: 2px solid var(--light);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+section[id] {
+  scroll-margin-top: calc(var(--header-h) + 32px);
+}
+#work {
+  scroll-margin-top: calc(var(--header-h) - var(--section) + 32px);
+}
+
+.wrap {
+  max-width: var(--max);
+  margin: 0 auto;
+}
+
+/* ================================================================== */
+/*  Type                                                               */
+/* ================================================================== */
+.display {
+  margin: 0;
+  font-size: var(--display);
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+}
+
+.h2 {
+  margin: 0 0 48px;
+  font-size: var(--h2);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+
+.textlink {
+  display: inline-block;
+  padding: 8px 0;
+  color: var(--light);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+  transition: text-decoration-color var(--fast) var(--ease);
+}
+.textlink:hover {
+  text-decoration-color: var(--light);
+}
+
+/* ================================================================== */
+/*  Buttons: one primary, one quiet secondary. 48px tall.              */
+/* ================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 10px;
+  font: 500 16px/1 var(--sans);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease),
+    transform var(--fast) var(--ease);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--deep);
+}
+.btn-primary:hover {
+  background: color-mix(in oklab, var(--accent) 86%, var(--light));
+}
+.btn-quiet {
+  background: transparent;
+  color: var(--light);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.btn-quiet:hover {
+  box-shadow: inset 0 0 0 1px var(--light-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ================================================================== */
+/*  Header                                                             */
+/* ================================================================== */
+.site-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  height: var(--header-h);
+  background: var(--deep);
+  box-shadow: 0 1px 0 var(--line);
+  transition:
+    background-color var(--fast) var(--ease),
+    box-shadow var(--fast) var(--ease);
+}
+/* With JavaScript, it is clear over the opening photo. */
+html[data-js] .site-header:not([data-solid]) {
+  background: transparent;
+  box-shadow: none;
+}
+.site-header-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: calc(var(--max) + 2 * var(--gutter));
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  color: var(--light);
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.fmark {
+  display: inline-block;
+  flex: none;
+  width: 19.5px;
+  height: 22px;
+  background: currentColor;
+  -webkit-mask: url(/brand/f-mark.png) center / contain no-repeat;
+  mask: url(/brand/f-mark.png) center / contain no-repeat;
+}
+.nav {
+  display: flex;
+  gap: 32px;
+}
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--light);
+  font-size: 15px;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 6px;
+  transition: text-decoration-color var(--fast) var(--ease);
+}
+.nav a:hover {
+  text-decoration-color: var(--light);
+}
+@media (max-width: 480px) {
+  .nav {
+    gap: 20px;
+  }
+}
+/* Very narrow screens: the F mark alone, so the menu fits. */
+@media (max-width: 380px) {
+  .site-header .brand-word {
+    display: none;
+  }
+}
+
+/* ================================================================== */
+/*  The opening                                                        */
+/*  Static by default. html[data-motion="on"] (set before first paint  */
+/*  when JS runs and reduced motion is off) turns on the pinned story. */
+/* ================================================================== */
+.story {
+  position: relative;
+  background: var(--deep);
+}
+.frame {
+  position: relative;
+}
+.stage {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  container-type: size;
+}
+
+/* The photo, framed to cover any screen with the monitor kept central. */
+.scene {
+  --w: max(100cqw, calc(100cqh * 1.7768), 1100px);
+  --h: calc(var(--w) / 1.7768);
+  position: absolute;
+  width: var(--w);
+  height: var(--h);
+  left: clamp(calc(100cqw - var(--w)), calc(50cqw - var(--w) * 0.411), 0px);
+  top: clamp(calc(100cqh - var(--h)), calc(50cqh - var(--h) * 0.36), 0px);
+  transform-origin: 0 0;
+}
+.scene-img {
+  object-fit: cover;
+  user-select: none;
+}
+
+/* Clear at the top (bar a strip for the menu), deep at the bottom. */
+.shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgb(10 26 44 / 0.5), rgb(10 26 44 / 0) 120px),
+    linear-gradient(
+      to bottom,
+      rgb(10 26 44 / 0) 34%,
+      rgb(10 26 44 / 0.62) 64%,
+      rgb(10 26 44 / 0.86) 100%
+    );
+}
+
+.hero-copy {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: clamp(32px, 8svh, 80px);
+  max-width: var(--max);
+}
+@media (min-width: 1408px) {
+  .hero-copy {
+    left: calc((100% - var(--max)) / 2);
+  }
+}
+.hero-title {
+  max-width: 10.5em;
+  text-wrap: balance;
+}
+.hero-sub {
+  max-width: 30em;
+  margin: 24px 0 32px;
+  font-size: var(--lede);
+  line-height: 1.45;
+  color: var(--light);
+}
+
+/* The heading the screen's line becomes. Static: it simply follows. */
+.cut {
+  padding: 96px var(--gutter) var(--cut-bottom);
+}
+.cut-title {
+  max-width: var(--max);
+  margin: 0 auto;
+  transform-origin: 0 50%;
+}
+.cut-inner {
+  display: inline-block;
+}
+.deep,
+.travel,
+.rule {
+  display: none;
+}
+#story-end {
+  position: absolute;
+  left: 0;
+  top: max(100svh, 560px);
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+/* ---- Motion on: the pinned story ----------------------------------- */
+html[data-motion="on"] .story {
+  height: 320svh;
+}
+html[data-motion="on"] .frame {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+html[data-motion="on"] .stage {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  min-height: 0;
+}
+html[data-motion="on"] .scene {
+  will-change: transform;
+}
+html[data-motion="on"] .deep {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: var(--deep);
+  opacity: 0;
+}
+/* The thin rule the screen collapses into. 1px wide, scaled to width. */
+html[data-motion="on"] .rule {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 2px;
+  background: var(--light);
+  transform-origin: 0 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+html[data-motion="on"] .travel {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  transform-origin: 0 0;
+  font-family: var(--mono);
+  font-size: var(--display);
+  font-weight: 400;
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  white-space: pre;
+  color: var(--light);
+  opacity: 0;
+  pointer-events: none;
+}
+.tl {
+  display: block;
+}
+.tc {
+  visibility: hidden;
+}
+html[data-motion="on"] .cut {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--cut-bottom);
+  padding: 0 var(--gutter);
+  opacity: 0;
+}
+html[data-motion="on"] #story-end {
+  /* The header turns solid as the glass finishes becoming the page. */
+  top: calc(170svh + var(--header-h));
+}
+
+/* ================================================================== */
+/*  Sections                                                           */
+/* ================================================================== */
+.intro {
+  padding: 0 var(--gutter) var(--section);
+}
+.intro-lede {
+  max-width: 28em;
+  margin: 0;
+  font-size: clamp(22px, 2.4vw, 32px);
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+.section {
+  padding: var(--section) var(--gutter);
+}
+.section + .section {
+  padding-top: 0;
+}
+
+/* What we've made: editorial rows on hairlines */
+.rows {
+  border-top: 1px solid var(--line);
+}
+.row {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 32px;
+  padding: 48px 0;
+  border-bottom: 1px solid var(--line);
+}
+.row-name {
+  grid-column: 1 / span 4;
+  margin: 0;
+  font-size: var(--h3);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.row-body {
+  grid-column: 6 / span 7;
+}
+.row-body p {
+  max-width: 36em;
+  margin: 0 0 16px;
+  color: var(--light-2);
+}
+.row-body .row-lede {
+  margin-bottom: 16px;
+  font-size: var(--lede);
+  line-height: 1.4;
+  color: var(--light);
+}
+.row-body .row-meta {
+  margin-bottom: 8px;
+  font-size: 15px;
+  color: var(--light);
+}
+.row-extra {
+  grid-column: 1 / -1;
+  margin-top: 48px;
+}
+
+/* Results: plain sentences on hairlines, not stat tiles. */
+.results {
+  max-width: 36em;
+  margin: 24px 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.results li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--light-2);
+}
+.results-who {
+  display: block;
+  color: var(--light);
+  font-weight: 500;
+}
+
+/* A pull quote, set large, on the left edge of the grid. */
+.pull {
+  max-width: 24em;
+  margin: 0;
+  font-size: var(--h3);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+.pull blockquote {
+  margin: 0;
+}
+.pull p {
+  margin: 0;
+  text-indent: -0.42em;
+}
+.pull figcaption {
+  margin-top: 16px;
+  font-size: 15px;
+  letter-spacing: 0;
+  color: var(--light-2);
+}
+@media (max-width: 860px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+  }
+  .row-name,
+  .row-body {
+    grid-column: 1;
+  }
+  .row-extra {
+    margin-top: 32px;
+  }
+}
+
+/* Flewid Fleet: one vehicle's day. The page's one light surface. */
+.fleet {
+  margin: 0;
+  padding: clamp(24px, 4vw, 48px);
+  border-radius: 16px;
+  background: var(--light);
+  color: var(--deep);
+}
+.fleet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 32px;
+  margin-bottom: 32px;
+}
+.fleet-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.fleet-meta,
+.fleet-check {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: var(--deep-2);
+}
+.fleet-check {
+  color: var(--deep);
+}
+.fleet-bar {
+  position: relative;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgb(10 26 44 / 0.06);
+}
+.seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.seg-carry {
+  background: var(--deep);
+}
+.seg-empty {
+  background: rgb(10 26 44 / 0.3);
+}
+.seg-wait {
+  background: repeating-linear-gradient(
+    135deg,
+    rgb(10 26 44 / 0.22) 0 1px,
+    transparent 1px 6px
+  );
+}
+.seg-break {
+  background: var(--accent);
+}
+.fleet-axis {
+  position: relative;
+  height: 20px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--deep-2);
+  font-variant-numeric: tabular-nums;
+}
+.fleet-axis span {
+  position: absolute;
+  top: 0;
+}
+.fleet-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.key {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  vertical-align: -1px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgb(10 26 44 / 0.12);
+}
+.fleet-caption {
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--deep-2);
+}
+@media (max-width: 560px) {
+  .fleet-axis span:nth-child(even) {
+    display: none;
+  }
+}
+
+/* Who you'll work with */
+.people {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 48px 32px;
+  padding-top: 48px;
+  border-top: 1px solid var(--line);
+}
+.person p {
+  max-width: 34em;
+  margin: 0 0 16px;
+  color: var(--light-2);
+}
+.person-name {
+  margin: 0;
+  font-size: var(--h3);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.person .person-role {
+  margin: 4px 0 24px;
+  color: var(--light);
+}
+@media (max-width: 760px) {
+  .people {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* What we supply: heading left, text right */
+.split {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 32px;
+  padding-top: 48px;
+  border-top: 1px solid var(--line);
+}
+.split .h2 {
+  grid-column: 1 / span 5;
+  margin: 0;
+}
+.split-text {
+  grid-column: 6 / span 7;
+  max-width: 30em;
+  margin: 0;
+  font-size: var(--lede);
+  line-height: 1.45;
+  color: var(--light-2);
+}
+@media (max-width: 860px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 24px;
+  }
+  .split .h2,
+  .split-text {
+    grid-column: 1;
+  }
+}
+
+/* Contact */
+.section + .contact {
+  padding-top: var(--section);
+}
+.contact-title {
+  max-width: 11em;
+  text-wrap: balance;
+}
+.contact-text {
+  margin: 32px 0;
+  font-size: var(--lede);
+  color: var(--light-2);
+}
+
+/* Footer */
+.site-footer {
+  padding: 32px var(--gutter) 48px;
+}
+.footer-in {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px 48px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--light-2);
+}
+.footer-company {
+  margin: 0;
+}
+.footer-links {
+  display: flex;
+  gap: 24px;
+}
+.footer-links a {
+  color: var(--light);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--fast) var(--ease);
+}
+.footer-links a:hover {
+  text-decoration-color: var(--light);
+}
+
+/* ================================================================== */
+/*  Legal page                                                         */
+/* ================================================================== */
+.legal {
+  padding: calc(var(--header-h) + var(--section)) var(--gutter) var(--section);
+}
+.legal h1 {
+  font-size: var(--h2);
+}
+.legal-lede {
+  max-width: 34em;
+  margin: 32px 0 48px;
+  font-size: var(--lede);
+  line-height: 1.45;
+  color: var(--light-2);
+}
+.legal-details {
+  display: grid;
+  grid-template-columns: 12rem 1fr;
+  gap: 12px 32px;
+  max-width: 48rem;
+  margin: 0;
+  font-size: 15px;
+}
+.legal-details dt {
+  color: var(--light-2);
+}
+.legal-details dd {
+  margin: 0;
+}
+@media (max-width: 560px) {
+  .legal-details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .legal-details dd {
+    margin-bottom: 12px;
+  }
+}
+.legal-block {
+  margin-top: var(--section);
+  padding-top: 48px;
+  border-top: 1px solid var(--line);
+}
+.legal-block h2 {
+  margin: 0 0 32px;
+  font-size: var(--h3);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.legal-products {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.legal-products h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 500;
+}
+.legal-products p {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: var(--light-2);
+}
+.legal-products .legal-links {
+  display: flex;
+  gap: 16px;
+}
+@media (max-width: 760px) {
+  .legal-products {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.legal-text {
+  max-width: 40em;
+  font-size: 15px;
+  color: var(--light-2);
+}
+.legal-text p {
+  margin: 0 0 16px;
+}
+.legal a {
+  color: var(--light);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+  transition: text-decoration-color var(--fast) var(--ease);
+}
+.legal a:hover {
+  text-decoration-color: var(--light);
+}
+
+/* ================================================================== */
+/*  Local review aid (dev only): copy status outlines                  */
+/* ================================================================== */
+[data-copy="draft"] { --c: #f5a623; --label: "Draft"; }
+[data-copy="confirm"] { --c: #ff6b6b; --label: "Needs sign-off"; }
+[data-copy="new"] { --c: #3cb8ff; --label: "From a public source"; }
+html.show-copy [data-copy] {
+  position: relative;
+  outline: 2px dashed var(--c);
+  outline-offset: 4px;
+}
+html.show-copy [data-copy]::after {
+  content: var(--label);
+  position: absolute;
+  z-index: 20;
+  top: -12px;
+  right: -6px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: var(--c);
+  color: #101a2a;
+  font: 600 11px/1 var(--sans);
+  white-space: nowrap;
+  pointer-events: none;
+}
+html.show-copy [data-copy][data-note]:hover::after {
+  content: attr(data-note);
+  width: max-content;
+  max-width: 300px;
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: normal;
+}
+.review {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  font: 500 13px/1.2 var(--sans);
+}
+.review-btn {
+  padding: 8px 12px;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  border-radius: 8px;
+  background: #101a2a;
+  color: #fff;
+  cursor: pointer;
+}
+.review-key {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff;
+  color: #101a2a;
+  text-align: left;
+  list-style: none;
+}
+.review-key li::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 8px;
+  vertical-align: -2px;
+  border: 2px dashed var(--c);
+  border-radius: 3px;
+}
+.review-key [data-k="draft"] { --c: #f5a623; }
+.review-key [data-k="confirm"] { --c: #ff6b6b; }
+.review-key [data-k="new"] { --c: #3cb8ff; }

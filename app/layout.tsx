@@ -1,22 +1,37 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+/*
+ * One family, two weights. Plex Sans carries the site; its Mono sibling is
+ * used once, for the line on the computer's screen, so the match cut from
+ * screen to page is the same family changing voice.
+ */
+const sans = IBM_Plex_Sans({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-inter",
+  weight: ["400", "500"],
+  variable: "--font-plex",
 });
 
+const mono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  display: "swap",
+  weight: "400",
+  variable: "--font-plex-mono",
+});
+
+const title = "Flewidity · Adam and Caroline";
+const description =
+  "Flewidity is Adam and Caroline. We sort out how businesses run and sell, build software when the right tool doesn't exist, and supply specialist technology to UK organisations.";
+
 export const metadata: Metadata = {
-  title: "Flewidity — Technology, Consulting & Marketing Operations",
-  description:
-    "Flewidity is a technology and consulting business run by Adam and Caroline. We build software products, fix marketing and sales systems, and help businesses solve operational problems.",
+  title,
+  description,
   metadataBase: new URL("https://flewidity.com"),
   openGraph: {
-    title: "Flewidity — Technology, Consulting & Marketing Operations",
-    description:
-      "We build software products, fix marketing and sales systems, and help businesses solve operational problems.",
+    title,
+    description,
     url: "https://flewidity.com",
     siteName: "Flewidity",
     locale: "en_GB",
@@ -24,22 +39,27 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Flewidity — Technology, Consulting & Marketing Operations",
-    description:
-      "We build software products, fix marketing and sales systems, and help businesses solve operational problems.",
+    title,
+    description,
   },
-  icons: {
-    icon: [
-      { url: "/favicon.ico" },
-      { url: "/favicon.png", type: "image/png" },
-    ],
-    apple: "/favicon.png",
-  },
+  // Only the live site is indexed. Preview builds (new.flewidity.com, while
+  // this design is being reviewed) ask search engines to stay away.
   robots: {
-    index: true,
-    follow: true,
+    index: process.env.VERCEL_ENV === "production",
+    follow: process.env.VERCEL_ENV === "production",
   },
 };
+
+export const viewport: Viewport = {
+  themeColor: "#0a1a2c",
+};
+
+/*
+ * Runs before first paint. Turns the scroll story on only when JavaScript is
+ * available and the visitor has not asked for reduced motion. Without it the
+ * page is a plain, static document.
+ */
+const motionGate = `try{var d=document.documentElement.dataset;d.js='1';if(!matchMedia('(prefers-reduced-motion: reduce)').matches)d.motion='on'}catch(e){}`;
 
 export default function RootLayout({
   children,
@@ -47,8 +67,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={inter.variable}>
-      <body className="min-h-dvh">{children}</body>
+    <html
+      lang="en-GB"
+      className={`${sans.variable} ${mono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: motionGate }} />
+      </head>
+      <body>{children}</body>
     </html>
   );
 }
