@@ -367,6 +367,8 @@ html[data-motion="on"] .deep {
   inset: 0;
   background: var(--deep);
   opacity: 0;
+  /* It sits over the hero while invisible: let clicks reach the button. */
+  pointer-events: none;
 }
 /* The thin rule the screen collapses into. 1px wide, scaled to width. */
 html[data-motion="on"] .rule {
@@ -411,6 +413,8 @@ html[data-motion="on"] .cut {
   bottom: var(--cut-bottom);
   padding: 0 var(--gutter);
   opacity: 0;
+  /* Same: it covers the hero copy before it appears, and holds no links. */
+  pointer-events: none;
 }
 html[data-motion="on"] #story-end {
   /* The header turns solid as the glass finishes becoming the page. */
